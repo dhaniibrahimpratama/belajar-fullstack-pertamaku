@@ -12,6 +12,7 @@ public class Mahasiswa {
 
     private String nama;
     private String jurusan;
+    private String deskripsi; // Kolom baru buat hasil AI
 
     // KOSONGAN (Wajib ada buat JPA)
     public Mahasiswa() {}
@@ -30,4 +31,7 @@ public class Mahasiswa {
     // SETTER (Supaya data bisa diedit)
     public void setNama(String nama) { this.nama = nama; }
     public void setJurusan(String jurusan) { this.jurusan = jurusan; }
+    
+    public String getDeskripsi() { return deskripsi; }
+    public void setDeskripsi(String deskripsi) { this.deskripsi = deskripsi; }
 }

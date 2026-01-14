@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react'
-import './App.css'
 
 function App() {
   const [daftarMahasiswa, setDaftarMahasiswa] = useState([])
-  
-  // STATE INPUT DATA
   const [inputNama, setInputNama] = useState("")
   const [inputJurusan, setInputJurusan] = useState("")
-  
-  // STATE MODE EDIT
   const [editId, setEditId] = useState(null) 
 
-  // --- 1. AMBIL DATA (READ) ---
   function ambilDataDariJava() {
     fetch('http://localhost:8080/api/data')
       .then(response => response.json())
@@ -23,44 +17,39 @@ function App() {
     ambilDataDariJava()
   }, [])
 
-  // --- 2. FUNGSI TOMBOL SIMPAN (CREATE & UPDATE) ---
-  function handleSimpan() {
+  function handleSimpan(e) {
+    e.preventDefault()
     const dataBaru = { nama: inputNama, jurusan: inputJurusan }
 
     if (editId) {
-      // MODE UPDATE (PUT)
       fetch(`http://localhost:8080/api/data/${editId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dataBaru)
       }).then(() => {
-        alert("Berhasil diupdate!")
+        alert("Data berhasil diperbarui!")
         selesaiSimpan()
       })
     } else {
-      // MODE TAMBAH BARU (POST)
       fetch('http://localhost:8080/api/data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dataBaru)
       }).then(() => {
-        alert("Berhasil disimpan!")
+        alert("Data berhasil disimpan!")
         selesaiSimpan()
       })
     }
   }
 
-  // --- 3. FUNGSI MASUK MODE EDIT ---
   function masukModeEdit(mhs) {
-    console.log("Mengedit:", mhs) // Cek di Console browser
-    setInputNama(mhs.nama)        // Masukkan nama ke kotak input
-    setInputJurusan(mhs.jurusan)  // Masukkan jurusan ke kotak input
-    setEditId(mhs.id)             // Set ID biar tombol tahu ini mode edit
+    setInputNama(mhs.nama)
+    setInputJurusan(mhs.jurusan)
+    setEditId(mhs.id)
   }
 
-  // --- 4. FUNGSI HAPUS (DELETE) ---
   function handleHapus(id) {
-    if (window.confirm("Yakin mau dihapus?")) {
+    if (window.confirm("Yakin mau menghapus data ini?")) {
       fetch(`http://localhost:8080/api/data/${id}`, {
         method: 'DELETE'
       })
@@ -68,7 +57,6 @@ function App() {
     }
   }
 
-  // Reset Form jadi kosong lagi
   function selesaiSimpan() {
     setInputNama("")
     setInputJurusan("")
@@ -77,74 +65,130 @@ function App() {
   }
 
   return (
-    <div style={{ padding: '50px', fontFamily: 'Arial' }}>
-      <h1>Aplikasi Kampus Full Stack 🎓</h1>
+    <div className="min-vh-100 bg-light">
+      {/* NAVBAR */}
+      <nav className="navbar navbar-dark bg-primary shadow-sm mb-4">
+        <div className="container">
+          <span className="navbar-brand mb-0 h1">🎓 Portal Akademik + AI</span>
+        </div>
+      </nav>
 
-      {/* FORM INPUT */}
-      <div style={{ marginBottom: '20px', border: '1px solid #ccc', padding: '20px', borderRadius: '8px' }}>
-        <h3>{editId ? "Edit Mahasiswa ✏️" : "Tambah Mahasiswa Baru ➕"}</h3>
-        
-        <input 
-          placeholder="Nama Mahasiswa" 
-          value={inputNama} // <--- INI KUNCINYA! Harus ada value={inputNama}
-          onChange={e => setInputNama(e.target.value)}
-          style={{ marginRight: '10px', padding: '8px' }}
-        />
-        
-        <input 
-          placeholder="Jurusan" 
-          value={inputJurusan} // <--- INI JUGA PENTING
-          onChange={e => setInputJurusan(e.target.value)}
-          style={{ marginRight: '10px', padding: '8px' }}
-        />
-        
-        <button 
-          onClick={handleSimpan} 
-          style={{ padding: '8px 20px', background: editId ? 'orange' : 'blue', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-          {editId ? "Update Data" : "Simpan Data"}
-        </button>
-        
-        {/* Tombol Batal kalau gak jadi ngedit */}
-        {editId && (
-          <button onClick={selesaiSimpan} style={{ marginLeft: '10px', background: 'grey', color: 'white', border:'none', padding: '8px', cursor: 'pointer' }}>
-            Batal
-          </button>
-        )}
+      <div className="container">
+        <div className="row">
+          
+          {/* KOLOM KIRI: FORM */}
+          <div className="col-md-4 mb-4">
+            <div className="card shadow-sm border-0">
+              <div className="card-header bg-white fw-bold">
+                {editId ? "✏️ Edit Mahasiswa" : "➕ Tambah Mahasiswa"}
+              </div>
+              <div className="card-body">
+                <form onSubmit={handleSimpan}>
+                  <div className="mb-3">
+                    <label className="form-label">Nama Lengkap</label>
+                    <input 
+                      type="text" 
+                      className="form-control" 
+                      placeholder="Contoh: Budi Santoso"
+                      value={inputNama}
+                      onChange={e => setInputNama(e.target.value)}
+                      required
+                    />
+                  </div>
+                  
+                  <div className="mb-3">
+                    <label className="form-label">Jurusan</label>
+                    <select 
+                      className="form-select" 
+                      value={inputJurusan}
+                      onChange={e => setInputJurusan(e.target.value)}
+                      required
+                    >
+                      <option value="">-- Pilih Jurusan --</option>
+                      <option value="Teknik Telekomunikasi">Teknik Telekomunikasi</option>
+                      <option value="Teknik Informatika">Teknik Informatika</option>
+                      <option value="Teknik Elektro">Teknik Elektro</option>
+                      <option value="Teknik Mesin">Teknik Mesin</option>
+                    </select>
+                  </div>
+
+                  <div className="d-grid gap-2">
+                    <button type="submit" className={`btn ${editId ? 'btn-warning' : 'btn-primary'}`}>
+                      {editId ? "Simpan Perubahan" : "Simpan Data"}
+                    </button>
+                    {editId && (
+                      <button type="button" className="btn btn-secondary" onClick={selesaiSimpan}>
+                        Batal
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {/* KOLOM KANAN: TABEL */}
+          <div className="col-md-8">
+            <div className="card shadow-sm border-0">
+              <div className="card-header bg-white fw-bold">
+                📋 Daftar Mahasiswa
+              </div>
+              <div className="card-body p-0">
+                <table className="table table-striped table-hover mb-0">
+                  <thead className="table-light">
+                    <tr>
+                      <th>#</th>
+                      <th>Nama</th>
+                      <th>Jurusan</th>
+                      {/* HEADER KOLOM BARU (AI) */}
+                      <th>Prediksi Karir (AI)</th>
+                      <th style={{width: '150px'}}>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {daftarMahasiswa.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="text-center py-4 text-muted">
+                          Belum ada data mahasiswa.
+                        </td>
+                      </tr>
+                    ) : (
+                      daftarMahasiswa.map((mhs, index) => (
+                        <tr key={mhs.id}>
+                          <td>{index + 1}</td>
+                          <td className="fw-bold">{mhs.nama}</td>
+                          <td>
+                            <span className="badge bg-info text-dark">{mhs.jurusan}</span>
+                          </td>
+                          {/* ISI KOLOM BARU (AI) */}
+                          <td>
+                             <small className="text-muted fst-italic">
+                               {mhs.deskripsi || "Belum ada prediksi"}
+                             </small>
+                          </td>
+                          <td>
+                            <button 
+                              className="btn btn-sm btn-warning me-2" 
+                              onClick={() => masukModeEdit(mhs)}>
+                              ✏️
+                            </button>
+                            <button 
+                              className="btn btn-sm btn-danger" 
+                              onClick={() => handleHapus(mhs.id)}>
+                              🗑️
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
-
-      {/* TABEL DATA */}
-      <table border="1" cellPadding="10" style={{ borderCollapse: 'collapse', width: '100%', boxShadow: '0 0 10px rgba(0,0,0,0.1)' }}>
-        <thead>
-          <tr style={{ background: '#007bff', color: 'white' }}>
-            <th>No</th>
-            <th>Nama Mahasiswa</th>
-            <th>Jurusan</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {daftarMahasiswa.map((mhs, index) => (
-            <tr key={mhs.id}>
-              <td>{index + 1}</td>
-              <td>{mhs.nama}</td>
-              <td>{mhs.jurusan}</td>
-              <td>
-                <button 
-                  onClick={() => masukModeEdit(mhs)} 
-                  style={{ marginRight: '5px', background: '#ffc107', border: 'none', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer' }}>
-                  Edit ✏️
-                </button>
-                
-                <button 
-                  onClick={() => handleHapus(mhs.id)}
-                  style={{ background: '#dc3545', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                  Hapus 🗑️
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   )
 }

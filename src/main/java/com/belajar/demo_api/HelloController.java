@@ -21,7 +21,8 @@ public class HelloController {
     // POST: Simpan ke Database MySQL
     @PostMapping("/api/data")
     public Mahasiswa tambahData(@RequestBody Mahasiswa mhsBaru) {
-        return repository.save(mhsBaru); // Otomatis "INSERT INTO mahasiswa..."
+        generateDeskripsiOtomatis(mhsBaru); // <--- Panggil AI dulu sebelum simpan
+        return repository.save(mhsBaru);
     }
 
     // DELETE: Hapus data berdasarkan ID
@@ -35,24 +36,34 @@ public class HelloController {
     // URL: http://localhost:8080/api/data/{id}
     @PutMapping("/api/data/{id}")
     public Mahasiswa updateData(@PathVariable Long id, @RequestBody Mahasiswa mhsBaru) {
-        // Trik Spring Boot:
-        // Kalau kita save() pakai data yang SUDAH ADA ID-nya, dia otomatis UPDATE.
-        // Tapi Mahasiswa mhsBaru dari React biasanya belum bawa ID.
-        // Jadi kita harus tempel ID-nya dulu secara manual (atau lewat konstruktor/setter),
-        // Tapi karena kita pakai Class biasa, kita akali sedikit:
-        
-        // Cari dulu data lamanya (opsional, tapi bagus buat validasi)
         Mahasiswa mhsLama = repository.findById(id).orElseThrow();
         
-        // Kita bikin objek baru yang punya ID sama dengan yang lama, tapi isi baru
-        // (Karena field ID di class Mahasiswa itu private dan gak ada setter, 
-        //  kita asumsikan Spring Data pintar menanganinya, atau kita modifikasi dikit class Mahasiswa-nya).
-        
-        // -- UPDATE LOGIKA SEDIKIT UNTUK PEMULA --
-        // Biar gampang, kita update class Mahasiswa dulu biar punya Setter.
         mhsLama.setNama(mhsBaru.getNama());
         mhsLama.setJurusan(mhsBaru.getJurusan());
         
+        generateDeskripsiOtomatis(mhsLama); // <--- Panggil AI juga pas update data
+        
         return repository.save(mhsLama);
+    }
+
+    // Ini logika "AI" sederhana kita
+    private void generateDeskripsiOtomatis(Mahasiswa mhs) {
+        String jurusan = mhs.getJurusan();
+        
+        if (jurusan.equals("Teknik Telekomunikasi")) {
+            mhs.setDeskripsi("Spesialis 5G & Network Engineer masa depan 📡");
+        } 
+        else if (jurusan.equals("Teknik Informatika")) {
+            mhs.setDeskripsi("Fullstack Developer & AI Enthusiast 💻");
+        }
+        else if (jurusan.equals("Teknik Elektro")) {
+            mhs.setDeskripsi("Perancang IoT & Sistem Kendali Cerdas ⚡");
+        }
+        else if (jurusan.equals("Teknik Mesin")) {
+            mhs.setDeskripsi("Ahli Robotika & Manufaktur Modern 🤖");
+        }
+        else {
+            mhs.setDeskripsi("Mahasiswa Berbakat Calon Pemimpin Bangsa 🇮🇩");
+        }
     }
 }
